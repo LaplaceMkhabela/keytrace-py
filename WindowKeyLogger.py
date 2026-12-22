@@ -5,7 +5,7 @@ from pathlib import Path
 from typing import Any
 
 from pynput import keyboard
-import logger
+from logger import format_key,get_active_window_title
 
 class WindowKeyLogger:
     def __init__(self, output_path: Path, stop_key: keyboard.Key = keyboard.Key.esc) -> None:
@@ -23,8 +23,8 @@ class WindowKeyLogger:
 
         record = {
             "timestamp": datetime.now(timezone.utc).isoformat(),
-            "window": logger.get_active_window_title(),
-            "key": logger.format_key(key),
+            "window": get_active_window_title(),
+            "key": format_key(key),
         }
 
         with self._lock:
