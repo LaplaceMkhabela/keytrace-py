@@ -53,3 +53,18 @@ class WindowKeyLogger:
     def stop(self) -> None:
         self._stop_event.set()
 
+    def run(self) -> None:
+        print(f"[info] Logging started. Press {self.stop_key} or Ctrl+C to stop.")
+        listener = keyboard.Listener(on_press=self._on_press)
+        listener.start()
+        try:
+            while not self._stop_event.is_set():
+                self._stop_event.wait(timeout=0.25)
+        except KeyboardInterrupt:
+            print("\n[info] Ctrl+C received. Shutting down...")
+            self.stop()
+        finally:
+            listener.stop()
+            listener.join(timeout=2.0)
+            self.save()
+
