@@ -7,7 +7,6 @@ from pathlib import Path
 from typing import Any
 
 from pynput import keyboard
-from logger import get_active_window_title
 
 class WindowKeyLogger:
     def __init__(self, output_path: Path, stop_key: keyboard.Key = keyboard.Key.esc) -> None:
