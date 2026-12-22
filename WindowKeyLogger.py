@@ -34,7 +34,7 @@ class WindowKeyLogger:
         print(f"[{record['timestamp']}] ({record['window']}) -> {record['key']}")
         return None
     
-    def format_key(key: keyboard.Key | keyboard.KeyCode) -> str:
+    def format_key(self,key: keyboard.Key | keyboard.KeyCode) -> str:
         """Normalize pynput key objects into readable strings."""
         try:
             if isinstance(key, keyboard.KeyCode) and key.char is not None:
@@ -63,7 +63,7 @@ class WindowKeyLogger:
     def stop(self) -> None:
         self._stop_event.set()
 
-    def get_active_window_title() -> str:
+    def get_active_window_title(self) -> str:
         """Return the active window title on Windows, with a safe cross-platform fallback."""
         system = platform.system()
         if system == "Windows":
