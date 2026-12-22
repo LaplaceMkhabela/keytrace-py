@@ -1,11 +1,13 @@
 import json
 import threading
+import os
+import platform
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
 from pynput import keyboard
-from logger import format_key,get_active_window_title
+from logger import get_active_window_title
 
 class WindowKeyLogger:
     def __init__(self, output_path: Path, stop_key: keyboard.Key = keyboard.Key.esc) -> None:
@@ -23,8 +25,8 @@ class WindowKeyLogger:
 
         record = {
             "timestamp": datetime.now(timezone.utc).isoformat(),
-            "window": get_active_window_title(),
-            "key": format_key(key),
+            "window": self.get_active_window_title(),
+            "key": self.format_key(key),
         }
 
         with self._lock:
@@ -32,6 +34,15 @@ class WindowKeyLogger:
 
         print(f"[{record['timestamp']}] ({record['window']}) -> {record['key']}")
         return None
+    
+    def format_key(key: keyboard.Key | keyboard.KeyCode) -> str:
+        """Normalize pynput key objects into readable strings."""
+        try:
+            if isinstance(key, keyboard.KeyCode) and key.char is not None:
+                return key.char
+            return str(key)
+        except Exception:
+            return repr(key)
     
 
     def save(self) -> None:
@@ -52,6 +63,26 @@ class WindowKeyLogger:
 
     def stop(self) -> None:
         self._stop_event.set()
+
+    def get_active_window_title() -> str:
+        """Return the active window title on Windows, with a safe cross-platform fallback."""
+        system = platform.system()
+        if system == "Windows":
+            import ctypes
+
+            user32 = ctypes.windll.user32
+            hwnd = user32.GetForegroundWindow()
+            if not hwnd:
+                return "Unknown"
+            length = user32.GetWindowTextLengthW(hwnd)
+            if length == 0:
+                return "Unknown"
+            buf = ctypes.create_unicode_buffer(length + 1)
+            user32.GetWindowTextW(hwnd, buf, length + 1)
+            return buf.value or "Unknown"
+
+        # Best-effort fallback for Linux/macOS without extra OS-specific dependencies
+        return os.environ.get("WINDOWTITLE") or f"{system} (window lookup unsupported)"
 
     def run(self) -> None:
         print(f"[info] Logging started. Press {self.stop_key} or Ctrl+C to stop.")
