@@ -28,3 +28,12 @@ def get_active_window_title() -> str:
 
     # Best-effort fallback for Linux/macOS without extra OS-specific dependencies
     return os.environ.get("WINDOWTITLE") or f"{system} (window lookup unsupported)"
+
+def format_key(key: keyboard.Key | keyboard.KeyCode) -> str:
+    """Normalize pynput key objects into readable strings."""
+    try:
+        if isinstance(key, keyboard.KeyCode) and key.char is not None:
+            return key.char
+        return str(key)
+    except Exception:
+        return repr(key)
