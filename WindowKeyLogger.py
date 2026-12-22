@@ -32,3 +32,20 @@ class WindowKeyLogger:
 
         print(f"[{record['timestamp']}] ({record['window']}) -> {record['key']}")
         return None
+    
+    
+def save(self) -> None:
+        """Persist captured events to JSON."""
+        with self._lock:
+            payload = {
+                "saved_at": datetime.now(timezone.utc).isoformat(),
+                "count": len(self._events),
+                "events": list(self._events),
+            }
+
+        self.output_path.parent.mkdir(parents=True, exist_ok=True)
+        tmp_path = self.output_path.with_suffix(".json.tmp")
+        with tmp_path.open("w", encoding="utf-8") as f:
+            json.dump(payload, f, indent=2, ensure_ascii=False)
+        tmp_path.replace(self.output_path)
+        print(f"[info] Saved {payload['count']} events to {self.output_path}")
